@@ -1,0 +1,86 @@
+================================================================================
+RETAIL SALES RANKING & RUNNING TOTAL ANALYSIS REPORT
+================================================================================
+
+1. PROJECT TITLE & BUSINESS CONTEXT
+--------------------------------------------------------------------------------
+Project Title: Retail Sales Ranking & Running Total Analysis
+Role: Junior Data Analyst
+Business Overview:
+Operating within a retail company specializing in Furniture, Office Supplies, and Technology, management requires actionable insights to evaluate overall sales performance. Specifically, leadership needs to understand:
+- Which products and sub-categories generate the highest revenue.
+- How sales performance compares across different geographical regions.
+- How cumulative sales accumulate and grow over time.
+- Which individual customers contribute the largest share of total sales.
+
+To achieve this, SQL Window Functions (such as RANK(), DENSE_RANK(), ROW_NUMBER(), SUM() OVER, and LAG()) were utilized to perform dynamic rankings, period-over-period comparisons, and running total calculations.
+
+
+2. DATASET & OFFICIAL SOURCE ATTRIBUTION
+--------------------------------------------------------------------------------
+Dataset Name: Tableau Sample Superstore (Classic Version)
+Scale & Structure: Approximately 9,994 rows and 21 columns in the primary Orders table.
+Description: A simulated retail order dataset capturing line-item transaction details including order dates, shipping dates, customer segments, product hierarchies (Category, Sub-Category, Product Name), geographical regions, sales revenue, discounts, quantities, and profit.
+
+Reference Location Context:
+Officeworks Braddon - 30 Mort St, Braddon ACT 2612, Australia
+
+Official Sources & Documentation:
+- Official Source: Tableau — Sample Data
+- Documentation: Find Good Data Sets — Tableau
+- Data Structure: Per Tableau documentation, the Sample Superstore dataset tracks transactional line-item records across dates, customers, product categories, regions, sales, and profit.
+
+Licensing & Usage Note:
+Tableau provides this dataset strictly as sample data for educational, training, and demonstration purposes. There is no explicit open license declaring this dataset as Public Domain or CC BY. Proper attribution to Tableau must be maintained, and users should review Tableau's terms of service prior to redistributing the raw dataset files.
+
+
+3. EXECUTIVE SUMMARY OF KEY INSIGHTS (WINDOW FUNCTION ANALYSIS)
+--------------------------------------------------------------------------------
+Based on the SQL queries executed against the Superstore dataset, the following findings address management's core analytical areas:
+
+A. Customer Ranking (Top 10 Customers by Total Sales)
+- Question: Who are the top 10 customers with the highest total sales?
+- Insight: Using `RANK() OVER (ORDER BY SUM(sales) DESC)`, the top-performing customer is Sean Miller ($25,043.05), followed closely by Tamara Chand ($19,052.22) and Raymond Buch ($15,117.34). Rounding out the top 10 are Tom Ashbrook, Adrian Barton, Ken Lonsdale, Sanjit Chand, Hunter Lopez, Sanjit Engle, and Christopher Conant (all exceeding $12,100 in total sales). These 10 individuals represent high-value accounts whose purchasing behavior significantly impacts top-line revenue.
+
+B. Category & Sub-Category Ranking
+- Question: How do product sub-categories rank based on total sales, and what is the top product within each category?
+- Insight: 
+  * Across all sub-categories, Phones (~$330,007) and Chairs (~$328,449) lead total sales, followed by Storage, Tables, and Binders. Conversely, Fasteners (~$3,024) rank lowest.
+  * Using `PARTITION BY category` with `RANK()` / `DENSE_RANK()`:
+    - Technology: Phones rank #1 overall and within the category. The top-selling individual product is the "Canon imageCLASS 2200 Advanced Copier" (~$61,600).
+    - Furniture: Chairs rank #1 within Furniture, with the "HON 5400 Series Task Chairs for Big and Tall" leading individual product sales (~$21,870).
+    - Office Supplies: Storage ranks #1 within Office Supplies, led by the "Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind" (~$27,453).
+
+C. Monthly Cumulative Sales (Running Total)
+- Question: How do cumulative sales progress from month to month?
+- Insight: Using `SUM(monthly_sales) OVER (ORDER BY order_year, order_month ROWS UNBOUNDED PRECEDING)`, cumulative revenue demonstrates a consistent upward trajectory across the 4-year dataset (totaling ~$2.29M). While growth is continuous, the slope of the running total steepens noticeably during Q4 (September through December) of each year, confirming strong seasonal year-end demand.
+
+D. Regional Performance Comparison
+- Question: How does the sales position of each region compare to others?
+- Insight: Ranking regions by total sales using `RANK() OVER (ORDER BY SUM(sales) DESC)` reveals a clear hierarchy:
+  1. West Region: ~$725,458 (Approx. 31.6% of total sales) — Market Leader
+  2. East Region: ~$678,781 (Approx. 29.5% of total sales)
+  3. Central Region: ~$501,240 (Approx. 21.8% of total sales)
+  4. South Region: ~$391,722 (Approx. 17.1% of total sales)
+  The West and East regions combined generate over 61% of total company revenue.
+
+E. Month-over-Month (MoM) Comparison
+- Question: Which months experienced significant increases or decreases compared to the previous month?
+- Insight: By applying `LAG(monthly_sales) OVER (ORDER BY order_year, order_month)`, clear seasonal patterns emerge:
+  * Sharpest Increases: March (rebounding from February), September (Q3 close / back-to-business surge), and November (peak holiday/year-end procurement) consistently show the largest positive MoM spikes.
+  * Sharpest Decreases: January and February consistently experience steep MoM drops immediately following the December holiday peak.
+
+
+4. ANALYTICAL LIMITATIONS & METHODOLOGY CAVEATS
+--------------------------------------------------------------------------------
+Management should consider the following constraints when interpreting these findings:
+
+1. Simulated Dataset: The Tableau Sample Superstore dataset consists of fictional retail transactions. Insights reflect patterns within this sample environment rather than real-world market conditions.
+2. Sales vs. Profit Distinction: All rankings and running totals in this report are calculated strictly on gross Sales (revenue), not Profit. High sales volume does not equate to profitability—for example, sub-categories like Tables generate high sales (~$206,965) but frequently suffer negative profit margins due to heavy discounting.
+3. Customer Value Nuance: A top-10 ranking by total sales does not automatically identify the most profitable customers. For instance, high-revenue customers who heavily utilize discounts may yield lower net profit than mid-tier buyers purchasing full-margin items.
+4. Historical Accumulation Only: Cumulative sales (`SUM() OVER`) measure historical revenue accumulation within the recorded timeframe (2014–2017) and do not serve as a statistical forecast or future sales projection.
+5. Tie-Handling in Rankings: In the event of identical sales figures (ties), interpretation depends on the window function applied: `RANK()` leaves gaps in subsequent ranking numbers (e.g., 1, 2, 2, 4), whereas `DENSE_RANK()` assigns consecutive ranks without gaps (e.g., 1, 2, 2, 3). Both functions were cross-checked to ensure accurate tier reporting.
+
+================================================================================
+END OF REPORT
+================================================================================
